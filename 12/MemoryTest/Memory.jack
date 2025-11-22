@@ -1,0 +1,163 @@
+
+class Memory {
+
+    static Array ram;
+    static Array freeHead;
+
+    static int BOTTOM;
+    static int TOP;
+
+    static int LEN;     // header offset for block size
+    static int LINK;    // header offset for next pointer
+
+    static int SIZE_TAG;  // header before allocated space
+
+
+    /** Setup initial heap state */
+    function void init() {
+
+        let TOP = 2048;
+        let BOTTOM = 16384;
+
+        let ram = 0;
+        let freeHead = TOP;
+
+        let LEN = 0;
+        let LINK = 1;
+
+        let freeHead[LEN] = BOTTOM - TOP;
+        let freeHead[LINK] = null;
+
+        let SIZE_TAG = -1;
+
+        return;
+    }
+
+
+    function int peek(int addr) {
+        return ram[addr];
+    }
+
+    function void poke(int addr, int value) {
+        let ram[addr] = value;
+        return;
+    }
+
+
+    function Array bestFit(int need) {
+
+        var Array iter, bestSoFar;
+        var int smallest, currentBlockSize;
+
+        let iter = freeHead;
+        let bestSoFar = null;
+        let smallest = BOTTOM - TOP;
+
+        if (iter[LINK] = null) {
+            return iter;
+        }
+
+        while (~(iter = null)) {
+
+            let currentBlockSize = iter[LEN] - 1;
+
+            if (~(currentBlockSize < need) & (currentBlockSize < smallest)) {
+                let bestSoFar = iter;
+                let smallest = currentBlockSize;
+            }
+
+            let iter = iter[LINK];
+        }
+
+        return bestSoFar;
+    }
+
+
+    function int alloc(int need) {
+
+        var Array chosen, newFrag, ret;
+        let chosen = Memory.bestFit(need);
+        let ret = chosen + 1;
+
+        if (~(chosen = null)) {
+
+            if (chosen[LEN] > (need + 3)) {
+
+                let newFrag = chosen + need + 1;
+                let newFrag[LINK] = chosen[LINK];
+                let newFrag[LEN] = chosen[LEN] - need - 1;
+
+                let ret[SIZE_TAG] = need + 1;
+                let freeHead = newFrag;
+
+            } else {
+
+                let newFrag = chosen[LINK];
+                let ret[SIZE_TAG] = chosen[LEN];
+            }
+
+            let chosen = newFrag;
+        }
+
+        return ret;
+    }
+
+
+    function void deAlloc(int obj) {
+
+        var Array prev, nextBlk;
+        var int blockSize;
+
+        let blockSize = obj[SIZE_TAG];
+        let obj = obj - 1;
+
+        let prev = Memory.findPreFree(obj);
+
+        if (prev = null) {
+
+            let obj[LEN] = blockSize;
+            let obj[LINK] = freeHead;
+            let freeHead = obj;
+
+        } else {
+
+            if ((prev + prev[LEN]) = obj) {
+
+                let prev[LEN] = prev[LEN] + blockSize;
+                let obj = prev;
+
+            } else {
+
+                let obj[LEN] = blockSize;
+                let obj[LINK] = prev[LINK];
+                let prev[LINK] = obj;
+            }
+        }
+
+        if ((obj + obj[LEN]) = obj[LINK]) {
+            let nextBlk = obj[LINK];
+            let obj[LEN] = obj[LEN] + nextBlk[LEN];
+            let obj[LINK] = nextBlk[LINK];
+        }
+
+        return;
+    }
+
+
+    function Array findPreFree(int obj) {
+
+        var Array scan;
+
+        if (freeHead > obj) {
+            return null;
+        }
+
+        let scan = freeHead;
+
+        while (~(scan[LINK] = null) & (scan[LINK] < obj)) {
+            let scan = scan[LINK];
+        }
+
+        return scan;
+    }
+}

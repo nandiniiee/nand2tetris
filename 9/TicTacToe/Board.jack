@@ -1,0 +1,225 @@
+class Board {
+  field Array gameSquares;
+  static Array centerXCoords;
+  static Array centerYCoords;
+
+  
+  constructor Board new(){
+    
+    let centerXCoords = Array.new(9);
+    let centerYCoords = Array.new(9);
+
+    
+    let gameSquares = Array.new(9);
+
+    
+    let centerXCoords[0] = 192;
+    let centerXCoords[3] = 192;
+    let centerXCoords[6] = 192;
+    let centerXCoords[1] = 256;
+    let centerXCoords[4] = 256;
+    let centerXCoords[7] = 256;
+    let centerXCoords[2] = 320;
+    let centerXCoords[5] = 320;
+    let centerXCoords[8] = 320;
+
+    
+    let centerYCoords[0] = 64;
+    let centerYCoords[1] = 64;
+    let centerYCoords[2] = 64;
+    let centerYCoords[3] = 128;
+    let centerYCoords[4] = 128;
+    let centerYCoords[5] = 128;
+    let centerYCoords[6] = 192;
+    let centerYCoords[7] = 192;
+    let centerYCoords[8] = 192;
+
+    
+    let gameSquares[0] = 0;
+    let gameSquares[3] = 0;
+    let gameSquares[6] = 0;
+    let gameSquares[1] = 0;
+    let gameSquares[4] = 0;
+    let gameSquares[7] = 0;
+    let gameSquares[2] = 0;
+    let gameSquares[5] = 0;
+    let gameSquares[8] = 0;
+
+    
+    do drawTheGrid();
+    return this;
+  
+
+  }
+
+  
+  method int selectAndMove(boolean isXTurn){
+    var int keyCode;
+    var int squareIndex;
+    var boolean exitLoop;
+
+    let exitLoop = false;
+    while(~exitLoop){
+      let keyCode = Keyboard.keyPressed();
+
+      
+      if ((keyCode > 48) & (keyCode < 58)) {
+
+        
+        let squareIndex = keyCode - 49;
+
+        
+        if(isSquareEmpty(squareIndex)){
+          
+          do recordAndDraw(squareIndex, isXTurn);
+          let exitLoop = true;
+        }
+      }
+
+      
+      do Sys.wait(50);
+    }
+    return squareIndex;
+  }
+
+  
+
+  
+  method boolean isSquareEmpty(int pos){
+    if(gameSquares[pos] = 0){
+      return true;
+    }
+    return false;
+  }
+
+  
+
+  
+  method void recordAndDraw(int pos, boolean isX){
+    if(isX){
+      let gameSquares[pos] = 1; // 1 represents 'O'
+    }else{
+      let gameSquares[pos] = -1; // -1 represents 'X'
+    }
+    do drawTheSymbol(pos, isX);
+    return;
+  }
+
+ 
+
+  
+  method void drawTheGrid(){
+   
+    do Screen.drawLine(224, 32, 224, 224);
+    do Screen.drawLine(288, 32, 288, 224);
+    
+    do Screen.drawLine(160, 96, 352, 96);
+    do Screen.drawLine(160, 160, 352, 160);
+    return;
+  }
+
+  
+
+  
+  method void drawO(int xCenter, int yCenter){
+    do Screen.drawCircle(xCenter, yCenter, 20);
+    do Screen.setColor(false); // Draw inner circle with background color
+    do Screen.drawCircle(xCenter, yCenter, 19);
+    do Screen.setColor(true); // Restore drawing color
+    return;
+  }
+
+  
+
+  
+  method void drawX(int centerH, int centerV){
+    var int leftX, rightX, topY, bottomY;
+
+    
+    let leftX = centerH - 15;
+    let rightX = centerH + 15;
+    let topY = centerV + 15;
+    let bottomY = centerV - 15;
+
+    
+    do Screen.drawLine(leftX, topY, rightX, bottomY);
+    do Screen.drawLine(rightX, topY, leftX, bottomY);
+
+    return;
+  }
+
+ 
+
+  
+  method void drawTheSymbol(int pos, boolean isO){
+    var int horizCoord;
+    var int vertCoord;
+
+    let horizCoord = centerXCoords[pos];
+    let vertCoord = centerYCoords[pos];
+
+    if(isO){
+      do drawO(horizCoord, vertCoord);
+    }else{
+      do drawX(horizCoord, vertCoord);
+    }
+    return;
+  }
+
+  
+
+  
+  method boolean checkAllWins(){
+    var boolean winFound;
+    
+    
+    let winFound = (
+        (isTrioVictorious(gameSquares[0], gameSquares[1], gameSquares[2])) | // Row 1
+        (isTrioVictorious(gameSquares[3], gameSquares[4], gameSquares[5])) | // Row 2
+        (isTrioVictorious(gameSquares[6], gameSquares[7], gameSquares[8])) | // Row 3
+        (isTrioVictorious(gameSquares[0], gameSquares[3], gameSquares[6])) | // Column 1
+        (isTrioVictorious(gameSquares[1], gameSquares[4], gameSquares[7])) | // Column 2
+        (isTrioVictorious(gameSquares[2], gameSquares[5], gameSquares[8])) | // Column 3
+        (isTrioVictorious(gameSquares[0], gameSquares[4], gameSquares[8])) | // Diagonal \
+        (isTrioVictorious(gameSquares[2], gameSquares[4], gameSquares[6])) // Diagonal /
+      );
+    return winFound;
+  }
+
+  
+
+  
+  method string convertIdToSymbol(int playerID){
+    if(playerID = -1){
+      return "X";
+    }else{
+      return "O";
+    }
+  }
+
+  
+
+  
+  method boolean isTrioVictorious(int sq1, int sq2, int sq3){
+    var boolean is_sq1_empty, is_sq2_empty, is_sq3_empty; // <-- NEW VARIABLES FOR FIX
+
+    
+    let is_sq1_empty = (sq1 = 0);
+    let is_sq2_empty = (sq2 = 0);
+    let is_sq3_empty = (sq3 = 0);
+
+    /
+    if(is_sq1_empty | is_sq2_empty | is_sq3_empty){ // <-- FIXED LOGIC
+      return false;
+    }
+    
+    
+    if((sq1 = sq2) & (sq2 = sq3)){
+      do Output.printString("The game is over! Yayyyy!!! The winner is:- ");
+      do Output.printString(convertIdToSymbol(sq1));
+      do Output.printString("!");
+      return true;
+    }
+    return false;
+  }
+}

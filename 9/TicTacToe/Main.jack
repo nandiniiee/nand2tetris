@@ -1,0 +1,31 @@
+class Main {
+  
+  function void main(){
+    var Board gameBoard; 
+    var int currentMoveLocation; 
+    var boolean isPlayerO, hasWinner; 
+    var int pressedKey; 
+
+    let gameBoard = Board.new();
+
+    do Output.printString("Player X will have the first move"); 
+    do Output.println();
+
+    
+    let isPlayerO = false;
+    let hasWinner = false;
+
+    while(~hasWinner){
+      
+      let currentMoveLocation = gameBoard.selectAndMove(isPlayerO); // Renamed method
+
+      
+      let hasWinner = gameBoard.checkAllWins(); 
+
+      
+      let isPlayerO = ~isPlayerO;
+    }
+    return;
+  }
+
+}
